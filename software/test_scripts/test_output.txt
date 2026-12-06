@@ -1,0 +1,13 @@
+#   用例                     输入                 期望                 实际                 结果
+1   GOTO 合法指令              GOTO 2 135\n       [('GOTO', 2, 135.0)] [('GOTO', 2, 135.0)] PASS
+2   小写不敏感                  goto 3 90\n        [('GOTO', 3, 90.0)] [('GOTO', 3, 90.0)] PASS
+3   \r\n 兼容                NEXT\r\n           [('NEXT', 0, 0.0)] [('NEXT', 0, 0.0)] PASS
+4   前后空格 trim                PATROL 4  \n     [('PATROL', 4, 0.0)] [('PATROL', 4, 0.0)] PASS
+5   GOTO 节点越界(>4)          GOTO 9 90\n        [('ERR', 0, 0.0)]  [('ERR', 0, 0.0)]  PASS
+6   GOTO 缺角度               GOTO 2\n           [('ERR', 0, 0.0)]  [('ERR', 0, 0.0)]  PASS
+7   未知指令                   HELLO\n            [('ERR', 0, 0.0)]  [('ERR', 0, 0.0)]  PASS
+8   换行前不产出(非阻塞)            GOTO 2 135         []                 []                 PASS；补 \n 后正确产出 GOTO 2 135
+9   PATROL 节点越界            PATROL 5\n         [('ERR', 0, 0.0)]  [('ERR', 0, 0.0)]  PASS
+10  空行忽略                   \n                 []                 []                 PASS
+
+汇总：10/10 通过
