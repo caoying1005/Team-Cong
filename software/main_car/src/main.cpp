@@ -12,6 +12,7 @@
  * 接线核对完成后改为 1，串口每 100ms 输出灰度/编码器/电池/IMU 数据。
  */
 #include <Arduino.h>
+#include <esp_timer.h>
 #include "config.h"
 #include "io.h"
 #include "command.h"
@@ -39,10 +40,13 @@ void setup() {
 
 void loop() {
   // 1) 蓝牙逐字节喂给解析器，全程非阻塞
+  int64_t rx_first_us = 0;
   while (ioAvailable()) {
+    if (rx_first_us == 0) rx_first_us = esp_timer_get_time();
     char c = (char)ioRead();
     Command cmd;
     if (parser.feed(c, cmd)) {
+      const int64_t cmd_us = esp_timer_get_time();
       if (cmd.type == CMD_ERR) {
         sendAck("ERR");         // 非法格式：自定义调试回执，便于发现解析问题
         continue;
@@ -54,6 +58,13 @@ void loop() {
       } else {
         sendAck("BUSY");        // 忙时收到新指令：自定义调试回执
       }
+      // 仅 USB 调试输出：用于区分板内处理耗时与手机/蓝牙链路耗时。
+      const int64_t ack_us = esp_timer_get_time();
+      Serial.print("[LAT] cmd_us=");
+      Serial.print((uint32_t)(cmd_us - rx_first_us));
+      Serial.print(" ack_us=");
+      Serial.println((uint32_t)(ack_us - cmd_us));
+      rx_first_us = 0;
     }
   }
 
