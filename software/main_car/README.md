@@ -1,7 +1,7 @@
 # ESP32 蓝牙指令解析 + 任务状态机（P0 验收版）
 
 对应赛题《控制类 · 自主巡线与指令定位小车》，主控 ESP32-D0WD DevKit（CH340 / Type-C / 4 MB Flash）。
-本版本在 P0 蓝牙验收基础上增加 **W1 驱动层**：电机 PWM/方向、编码器、5 路灰度、MPU6050、电池采样与指示器。默认 `HARDWARE_ENABLED=0`，只运行蓝牙协议验收，不初始化外设；到货并核对 `docs/interface.md` 后才改为 1。任务动作仍为模拟，循线/定位算法将在 W2–W4 接入。
+本版本在 P0 蓝牙验收基础上增加 **W1 驱动层**与 **W2 循线/速度控制算法**：电机 PWM/方向、编码器、5 路灰度、MPU6050、电池采样、循线转向 PID、左右轮速度 PID、黑边线与丢线保护。默认 `HARDWARE_ENABLED=0`，只运行蓝牙协议验收，不初始化外设；到货并核对 `docs/interface.md` 后才改为 1。当前蓝牙任务动作仍为模拟，完整路径任务将在 W3–W4 接入。
 
 ## 文件结构
 
@@ -14,11 +14,15 @@ esp32_devkit/
 │   ├── hardware.h          # 电机/编码器/灰度/IMU/电池接口
 │   ├── io.h                # 蓝牙+串口收发接口
 │   ├── command.h           # 指令类型 + 非阻塞行解析器声明
+│   ├── control.h           # 纯算法：PID、循线转向、左右轮速度闭环
+│   ├── chassis.h           # 灰度/编码器到 PWM 的实物封装
 │   └── robot.h             # 任务状态机声明
 └── src/
     ├── main.cpp            # setup/loop：喂解析 → 回执 → 推进状态机
     ├── io.cpp              # BluetoothSerial 收发实现
     ├── command.cpp         # 逐字节解析 GOTO/NEXT/PATROL
+    ├── control.cpp         # W2 纯控制算法，不依赖 Arduino
+    ├── chassis.cpp         # W2 实物采样、控制周期与电机输出
     ├── hardware.cpp        # W1 驱动层 + 10Hz 串口传感器快照
     └── robot.cpp           # 状态机 + 动作占位
 ```
@@ -60,6 +64,22 @@ LED：待命慢闪（1 s）→ 执行快闪（0.2 s）→ 完成常亮（0.5 s�
 - 收到合法指令 **1 s 内回 `OK`** → 完成回 `DONE` → 回待命回 `READY`。
 - 严禁蓝牙遥控：只接受上述三条离散指令，不读连续遥控量。
 - 全链路**非阻塞**：解析逐字节喂入，状态机用 `millis()`，无 `delay()`，避免阻塞导致超时。
+
+## W2 循线与速度控制
+
+- `control.*`：纯算法层。转向 PID 将灰度偏差映射为左右轮速差；左右速度 PID 根据编码器计数/秒独立校正 PWM。
+- `chassis.*`：每 20 ms 读取一次灰度与编码器增量，调用控制算法并输出左右 PWM；黑边线立即停车，丢线超过 300 ms 停车。
+- `Robot::startLineFollowing()`：W2 独立循线调试入口，当前仅 `HARDWARE_ENABLED=1` 时允许启动；蓝牙三条指令仍保持原协议，不会自动进入循线。
+- 初始参数集中在 `config.h` 的 W2 配置区。轮径、轮距、每转脉冲、开环 PWM 和 PID 参数均为待实测整定值，不能直接视为最终参数。
+- 当前灰度 `blackDetected` 仍使用临时阈值，三色标定完成后必须替换，不能作为最终压线判据。
+
+电脑端行为仿真：
+
+```bash
+python3 software/test_scripts/test_control_sim.py
+```
+
+覆盖直道对称、左右纠偏方向、速度反馈、黑边线停车、丢线超时和 PID 限幅。详细结果见 `docs/software/W2控制算法设计与仿真记录.md`。
 
 ## 硬件到货后怎么接真实动作
 

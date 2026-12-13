@@ -9,10 +9,29 @@ void Robot::begin() {
   t_limit_ = 0;
   pinMode(PIN_LED, OUTPUT);
   digitalWrite(PIN_LED, LOW);
+  chassis_.begin();
 }
 
 bool Robot::canAccept() const {
-  return state_ != ST_BUSY;
+  return state_ != ST_BUSY && state_ != ST_LINE_FOLLOW;
+}
+
+bool Robot::startLineFollowing() {
+#if HARDWARE_ENABLED
+  if (state_ == ST_BUSY) return false;
+  chassis_.begin();
+  state_ = ST_LINE_FOLLOW;
+  t_start_ = millis();
+  t_limit_ = T_GOTO_LIMIT_MS;
+  return true;
+#else
+  return false;
+#endif
+}
+
+void Robot::stopLineFollowing() {
+  chassis_.stop();
+  if (state_ == ST_LINE_FOLLOW) state_ = ST_IDLE;
 }
 
 bool Robot::start(const Command &cmd) {
@@ -49,6 +68,15 @@ void Robot::update() {
   }
 
   // ---- 状态机推进 ----
+  if (state_ == ST_LINE_FOLLOW) {
+    chassis_.update();
+    if (chassis_.lostLine() || now - t_start_ >= t_limit_) {
+      stopLineFollowing();
+      sendAck("READY");
+    }
+    return;
+  }
+
   if (state_ == ST_BUSY) {
     // 真实阶段限时保护：超时强制结束，防止卡死
     if (now - t_start_ >= t_limit_) {
@@ -69,6 +97,7 @@ void Robot::update() {
 }
 
 void Robot::finish_() {
+  chassis_.stop();
   runAction_();               // 执行/打印本次动作（占位）
   state_ = ST_DONE;
   t_done_ = millis();

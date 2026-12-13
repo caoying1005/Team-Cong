@@ -29,6 +29,22 @@
 #define T_PATROL_LIMIT_MS  90000    // PATROL 阶段限时 90 s
 #define T_DONE_HOLD_MS     500      // DONE 保持后回 READY
 
+// ---------- W2 循线与速度控制（初始参数，实物标定后调整）----------
+#define CONTROL_PERIOD_MS          20
+#define TARGET_SPEED_MPS        0.20f
+#define WHEEL_DIAMETER_M       0.065f
+#define WHEEL_TRACK_M          0.140f
+#define ENCODER_COUNTS_PER_REV   330  // 占位：需按实际减速比/输出轴实测
+#define SPEED_FF_DUTY             70  // 占位：目标速度对应的开环 PWM
+#define LINE_MAX_STEER          0.80f
+#define LOST_LINE_TIMEOUT_MS     300
+#define LINE_PID_KP             0.90f
+#define LINE_PID_KI             0.00f
+#define LINE_PID_KD             0.12f
+#define SPEED_PID_KP            0.15f
+#define SPEED_PID_KI            0.02f
+#define SPEED_PID_KD            0.00f
+
 // ---------- 模拟动作时长 ----------
 // 无硬件时用来演示完整回执流程；真实动作改由传感器/编码器触发后删除。
 #define T_SIM_ACTION_MS    2500
