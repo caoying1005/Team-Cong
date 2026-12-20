@@ -46,4 +46,4 @@
 #define MOTOR_PWM_RES         8
 #define MOTOR_MAX_DUTY      190  // 8 bit，保留 13% 余量
 #define ENCODER_PPR          11  // 轴端标称线数，待客服/实测确认
-#define WHEEL_DIAMETER_MM    65  // 待实测
+#define WHEEL_DIAMETER_MM    85  // 实测轮径 85mm（2026-12-13）
