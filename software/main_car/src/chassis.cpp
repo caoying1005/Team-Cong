@@ -57,7 +57,7 @@ void ChassisController::update() {
   }
   const DriveCommand cmd = follower.update((float)gray.error / 1000.0f,
                                             leftCps_, rightCps_,
-                                            true, gray.blackDetected,
+                                            gray.lineValid, gray.blackDetected,
                                             (float)elapsed);
   lostLine_ = cmd.lostLine;
   motorSet(cmd.leftDuty, cmd.rightDuty);
