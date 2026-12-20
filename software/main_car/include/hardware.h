@@ -5,7 +5,8 @@
 struct GrayReading {
   uint16_t raw[GRAY_COUNT];
   int16_t error;          // 归一化偏差：左负右正，0=居中
-  bool blackDetected;     // 简易黑边线标志，W2 标定后启用
+  bool lineValid;         // 是否看到红引导线（false=丢线）
+  bool blackDetected;     // 压黑边线标志（三色标定判据）
 };
 
 struct ImuReading {
@@ -26,3 +27,14 @@ bool readGray(GrayReading &out);
 bool readImu(ImuReading &out);
 uint16_t readBatteryMv();
 void printHardwareSnapshot();
+
+// ---- W2 三色标定控制（主循环/串口/按键调用）----
+void grayCalBegin();                 // 开始标定：清零三色累加器
+void grayCalAdd(uint8_t color);      // 采集一帧：0=白 1=红 2=黑（raw 来自当前传感器）
+bool grayCalFinish();                // 求均值/阈值；样本不足返回 false
+bool grayCalIsCalibrated();          // 是否已完成标定
+
+// ---- W2 IMU 零偏校准与 yaw ----
+void imuCalibrateZero();             // 上电静置求陀螺零偏（阻塞采样 N 次）
+float imuYawDeg();                   // 当前 yaw（+y=0°，顺时针为正）
+void imuResetYaw();
