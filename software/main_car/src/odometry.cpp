@@ -49,6 +49,11 @@ void Odometry::setHeadingFromImu(float yawDeg) {
   heading_ = normalizeDeg(mathDeg) * (float)M_PI / 180.0f;
 }
 
+float Odometry::headingDeg() const {
+  // 内部 heading_ 以弧度存储；对外按接口契约返回角度（数学角 +x=0 逆时针正，(-180,180]）。
+  return normalizeDeg(heading_ * 180.0f / (float)M_PI);
+}
+
 YawHoldController::YawHoldController(const TurnConfig& cfg)
   : cfg_(cfg), settled_(false), timedOut_(false),
     settleMs_(0), elapsed_(0), error_(0) {}
