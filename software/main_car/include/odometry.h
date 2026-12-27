@@ -26,7 +26,7 @@ class Odometry {
 
   float xM() const { return x_; }
   float yM() const { return y_; }
-  float headingDeg() const { return heading_; }   // 归一化 (-180,180]
+  float headingDeg() const;                       // 角度制，归一化 (-180,180]
   float distanceM() const { return dist_; }        // 累计路程
 
   static float normalizeDeg(float deg);
