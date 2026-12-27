@@ -1,0 +1,123 @@
+47822470...
+
+I (190) app_init: ESP-IDF:          v6.1
+
+I (194) efuse_init: Min chip rev:     v0.0
+
+I (198) efuse_init: Max chip rev:     v3.99 
+
+I (202) efuse_init: Chip rev:         v1.1
+
+I (206) heap_init: Initializing. RAM available for dynamic allocation:
+
+I (212) heap_init: At 3FFAE6E0 len 00001920 (6 KiB): DRAM
+
+I (217) heap_init: At 3FFB3360 len 0002CCA0 (179 KiB): DRAM
+
+I (222) heap_init: At 3FFE0440 len 00003AE0 (14 KiB): D/IRAM
+
+I (228) heap_init: At 3FFE4350 len 0001BCB0 (111 KiB): D/IRAM
+
+I (233) heap_init: At 400896C0 len 00016940 (90 KiB): IRAM
+
+I (240) spi_flash: detected chip: generic
+
+I (242) spi_flash: flash io: dio
+
+W (245) spi_flash: Detected size(4096k) larger than the size in the binary image header(2048k). Using the size in the binary image header.
+
+I (258) main_task: Started on CPU0
+
+I (258) main_task: Calling app_main()
+
+
+
+========================================================
+
+ Team-Cong W4 On-board Sim Self-Test (ESP32-WROOM-32)
+
+ wheelD=0.085m track=0.140m cpr=660 imu=65.5LSB/dps
+
+ target=0.20m/s gray5ch white=3080 red=1550 black=390
+
+ HARDWARE_ENABLED=0 (no motor/peripheral PWM)
+
+========================================================
+
+
+
+-- 1. TaskStateMachine BASIC_LINE --
+
+[PASS] BASIC_LINE 完成且非异常终止
+
+[FAIL] BASIC_LINE 回执 OK->DONE
+
+[PASS] BASIC_LINE 蜂鸣 2.0s/驱动 12.0s
+
+[PASS] 巡线超时触发 ERR
+
+[PASS] 脱轨立即失败 ERR
+
+
+
+-- 2. Odometry + YawHoldController --
+
+[PASS] 直线 660 计数 -> 0.267m
+
+[PASS] 原地转路程 0
+
+[FAIL] IMU yaw=0 校正为 +x(90deg)
+
+       yaw 45 deg: err=+0.8 deg, t=0.68 s
+
+[PASS] yaw 旋转收敛 <=5deg
+
+       yaw 90 deg: err=+0.5 deg, t=1.06 s
+
+[PASS] yaw 旋转收敛 <=5deg
+
+       yaw 180 deg: err=+1.4 deg, t=1.82 s
+
+[PASS] yaw 旋转收敛 <=5deg
+
+
+
+-- 3. PathPlan --
+
+[PASS] GOTO 1 135deg 展开 4 步
+
+[PASS] continue 展开 C->J->B
+
+[PASS] PATROL 1 顺时针一圈回 P1
+
+[PASS] 对角判定 1<->3 / 2<->4
+
+
+
+-- 4. GrayCalibrator --
+
+[PASS] 三色标定完成
+
+[PASS] 红线居中偏差 0 且未压线
+
+[PASS] 红线偏左偏差 <0
+
+[PASS] 黑边线识别
+
+
+
+-- 5. BASIC_COMMAND 完整链 --
+
+[PASS] BASIC_COMMAND 走完 15 阶段
+
+[PASS] BASIC_COMMAND LED 闪烁 2.0s
+
+[FAIL] BASIC_COMMAND 回执 OK->OK->DONE
+
+
+
+========================================================
+
+ RESULT: 19 PASS, 3 FAIL (首轮，修复前)
+
+========================================================
