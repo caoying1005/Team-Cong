@@ -1,0 +1,41 @@
+========================================================================
+A. C++ 源码契约静态核对 (software/esp32_devkit/src)
+========================================================================
+  [PASS] pathplan.cpp 时限 T_GOTO_MS -- 期望 40000 ms，实际 40000
+  [PASS] pathplan.cpp 时限 T_ROTATE_MS -- 期望 5000 ms，实际 5000
+  [PASS] pathplan.cpp 时限 T_HOLD_MS -- 期望 1000 ms，实际 1000
+  [PASS] pathplan.cpp 时限 T_RETURN_MS -- 期望 30000 ms，实际 30000
+  [PASS] pathplan.cpp 时限 T_VIA_J_MS -- 期望 30000 ms，实际 30000
+  [PASS] pathplan.cpp 时限 T_TO_B_MS -- 期望 90000 ms，实际 90000
+  [PASS] pathplan.cpp 时限 T_PATROL_MS -- 期望 90000 ms，实际 90000
+  [PASS] taskstate.cpp 阶段数 BASIC_LINE_N -- 期望 4，实际 4
+  [PASS] taskstate.cpp 阶段数 BASIC_COMMAND_N -- 期望 15，实际 15
+  [PASS] taskstate.cpp 阶段数 ADV_PATROL_N -- 期望 7，实际 7
+  [PASS] 对角判定覆盖 1<->3 与 2<->4（双向） -- 解析到 [('1', '3'), ('2', '4'), ('3', '1'), ('4', '2')]
+  [PASS] 顺时针外环 P1->P2->P3->P4->P1 -- 映射 {'P1': 'P2', 'P2': 'P3', 'P3': 'P4', 'P4': 'P1'}
+  [PASS] 回执表 OK / DONE / ERR 完整 -- 解析到 {'PH_START_DELAY': 'OK', 'PH_GOTO_NODE': 'OK', 'PH_PATROL_LOOP': 'OK', 'PH_DONE': 'DONE', 'PH_ABORT': 'ERR'}
+  [PASS] taskstate.cpp 具备超时与脱轨保护
+  [PASS] robot.cpp 忙时拒绝新指令（防重入）
+
+========================================================================
+B. 指令定位全流程端到端验证 (20 ms 步长，Python 等价参考模型)
+========================================================================
+  [PASS] 基础② 完整链 GOTO 2(+90deg) + 对角 GOTO 1(+135deg) -- 阶段 15/15，回执 OK->OK->DONE，LED 1960ms，蜂鸣 980ms
+  [PASS] 基础② 完整链 GOTO 1(+45deg) + 对角 GOTO 3(+0deg) -- 阶段 15/15，回执 OK->OK->DONE，LED 1960ms，蜂鸣 980ms
+  [PASS] 基础② 完整链 GOTO 3(+180deg) + 对角 GOTO 2(+90deg) -- 阶段 15/15，回执 OK->OK->DONE，LED 1960ms，蜂鸣 980ms
+  [PASS] 基础② 完整链 GOTO 4(-45deg) + 对角 GOTO 2(+135deg) -- 阶段 15/15，回执 OK->OK->DONE，LED 1960ms，蜂鸣 980ms
+  [PASS] 对角 GOTO 1<->3 / 2<->4 均生成四步序列
+  [PASS] PATROL 1 顺时针一圈并回起点 -- P2->P3->P4->P1
+  [PASS] PATROL 2 顺时针一圈并回起点 -- P3->P4->P1->P2
+  [PASS] PATROL 3 顺时针一圈并回起点 -- P4->P1->P2->P3
+  [PASS] PATROL 4 顺时针一圈并回起点 -- P1->P2->P3->P4
+  [PASS] NEXT 指令 C->J->B->保持
+  [PASS] 合法指令 1 s 内回执 OK -- 第 3 个周期（60 ms）回 OK
+  [PASS] GOTO 阶段超时触发 ERR -- 用时 40000 ms（时限 40000 ms）
+  [PASS] 脱轨立即触发 ERR（非超时）
+  [PASS] skipToNext 恢复后进入保持阶段 -- 当前阶段 HOLD_BLINK
+
+========================================================================
+汇总: 29/29 PASS
+性质: 桌面参考验证（C++ 源码契约静态核对 + Python 等价行为模型），非实车测试。
+========================================================================
