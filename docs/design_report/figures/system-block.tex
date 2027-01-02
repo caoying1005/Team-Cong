@@ -1,0 +1,48 @@
+% 系统总体结构框图（TikZ，XeLaTeX 可直接编译）
+% 蓝实线：信号 / 控制流；红粗线：功率流
+\begin{tikzpicture}[
+  >=Latex,
+  box/.style={draw=EBlue, thick, rounded corners=2pt, fill=EPale,
+              align=center, minimum height=1.0cm, inner sep=4pt, font=\footnotesize},
+  pwr/.style={draw=red!70!black, thick, rounded corners=2pt, fill=red!5,
+              align=center, minimum height=0.95cm, inner sep=4pt, font=\footnotesize},
+  mcu/.style={draw=ETeal, very thick, rounded corners=3pt, fill=teal!8,
+              align=center, minimum height=1.5cm, inner sep=6pt, font=\small\bfseries},
+  arr/.style={->, EBlue, thick},
+  parr/.style={->, red!70!black, very thick}
+]
+  % 能源流（左列）
+  \node[pwr] (bat)  at (0,4.3)  {3S 锂电\\3000\,mAh};
+  \node[pwr] (fuse) at (0,2.95) {3\,A 慢熔保险丝\\+ KCD1 总开关};
+  \node[pwr] (tb)   at (0,1.55) {TB6612FNG\\双路 H 桥};
+  \node[pwr] (mot)  at (0,0.55) {左 / 右减速电机};
+  \node[pwr] (dc)   at (0,-1.0) {DC-DC 降压\\5\,V / 3.3\,V};
+
+  \draw[parr] (bat) -- (fuse);
+  \draw[parr] (fuse) -- (tb);
+  \draw[parr] (tb) -- (mot);
+  \draw[parr] (fuse.south west) -- ++(-0.55,-0.35) -- ++(0,-3.1) -- (dc.west);
+
+  % 主控（中列）
+  \node[mcu] (esp) at (4.3,2.0) {ESP32-WROOM-32\\经典蓝牙 SPP\\主控与算法层};
+
+  % 输入传感（右上）
+  \node[box] (bt)   at (8.4,4.3)  {蓝牙串口\\GOTO / NEXT / PATROL};
+  \node[box] (gray) at (8.4,2.95) {5 路可见光灰度\\ADC1 模拟量 AO};
+  \node[box] (imu)  at (8.4,1.6)  {MPU6050 IMU\\I$^2$C / yaw 闭环};
+  \node[box] (enc)  at (8.4,0.4)  {AB 相霍尔编码器\\中断计数 / 测速};
+  \node[box] (io)   at (8.4,-1.35){LED / 有源蜂鸣器\\按键 / 电池分压采样};
+
+  \draw[arr] (bt)   -- (esp.north east);
+  \draw[arr] (gray) -- (esp.east);
+  \draw[arr] (imu)  -- (esp.east);
+  \draw[arr] (enc)  -- (esp.south east);
+  \draw[arr] (esp.south) -- ++(1.6,-0.2) -- (io.west);
+
+  % 控制与功率连接
+  \draw[arr] (esp.west) -- node[midway,above=4pt,font=\scriptsize, EBlue] {PWM / DIR / STBY} (tb.east);
+  \draw[parr] (dc.east) -| node[midway,below,font=\scriptsize, red!70!black] {5\,V 传感器 / 3.3\,V 主控} (4.3,-1.0) -- (4.3,1.25);
+
+  \node[align=center,font=\scriptsize,gray] at (4.3,-2.5)
+    {急停开关串接电池总输出，按下后整车物理断电；全系统单点共地，电机与传感器电源去耦分离。};
+\end{tikzpicture}
